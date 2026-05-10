@@ -1,0 +1,9 @@
+[      35ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8080/%EB%82%A8%EC%96%91%EC%A3%BC%EB%B0%B1%EB%B3%91%EC%9B%90%20AICC%20%ED%86%B5%ED%95%A9%20%EA%B4%80%EC%A0%9C%20%EC%8B%9C%EC%8A%A4%ED%85%9C_files/css2:0
+[      35ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8080/%EB%82%A8%EC%96%91%EC%A3%BC%EB%B0%B1%EB%B3%91%EC%9B%90%20AICC%20%ED%86%B5%ED%95%A9%20%EA%B4%80%EC%A0%9C%20%EC%8B%9C%EC%8A%A4%ED%85%9C_files/supabase-js@2:0
+[      35ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8080/%EB%82%A8%EC%96%91%EC%A3%BC%EB%B0%B1%EB%B3%91%EC%9B%90%20AICC%20%ED%86%B5%ED%95%A9%20%EA%B4%80%EC%A0%9C%20%EC%8B%9C%EC%8A%A4%ED%85%9C_files/chart.js.%EB%8B%A4%EC%9A%B4%EB%A1%9C%EB%93%9C:0
+[      35ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8080/%EB%82%A8%EC%96%91%EC%A3%BC%EB%B0%B1%EB%B3%91%EC%9B%90%20AICC%20%ED%86%B5%ED%95%A9%20%EA%B4%80%EC%A0%9C%20%EC%8B%9C%EC%8A%A4%ED%85%9C_files/saved_resource:0
+[      52ms] ReferenceError: tailwind is not defined
+    at http://localhost:8080/AI_Doctor_NDB_Call_Dashboard.html:16:9
+[      52ms] ReferenceError: supabase is not defined
+    at http://localhost:8080/AI_Doctor_NDB_Call_Dashboard.html:465:28
+[     169ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:8080/favicon.ico:0

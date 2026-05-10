@@ -1,0 +1,3 @@
+[     873ms] [WARNING] cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin or use the Tailwind CLI: https://tailwindcss.com/docs/installation @ https://cdn.tailwindcss.com/:63
+[    1935ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://ejibkgzcvfkefcpvezqi.supabase.co/rest/v1/crm_logs?select=*&order=created_at.desc:0
+[    1936ms] [ERROR] {code: PGRST205, details: null, hint: Perhaps you meant the table 'public.patient_crm_logs', message: Could not find the table 'public.crm_logs' in the schema cache} @ http://localhost:8080/AI_Doctor_NDB_Call_Dashboard.html:597

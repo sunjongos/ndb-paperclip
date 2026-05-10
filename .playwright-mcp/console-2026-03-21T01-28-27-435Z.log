@@ -1,0 +1,16 @@
+[    1202ms] [ERROR] ErrorUtils caught an error:
+
+Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+
+Subsequent non-fatal errors won't be logged; see https://fburl.com/debugjs. {column: 28569, clientTime: 1774056508, componentStackFrames: Array(153), extra: Object, guardList: Array(1)} @ https://static.cdninstagram.com/rsrc.php/v4/yI/r/cHtYUOxgLUv.js:78
+[    1207ms] Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+    at cr (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:28569)
+    at pr (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:29961)
+    at hs (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:94635)
+    at Ld (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:141964)
+    at vd (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:141091)
+    at bd (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:141002)
+    at Cd (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:140858)
+    at od (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:136026)
+    at Xr (https://static.cdninstagram.com/rsrc.php/v4iWcx4/yd/l/ko_KR/HYYusYnWJG-l51wa_eqlQItaiFTGNPgtWOsuP1PSPHsC9tES2U8CSwg.js:1007:35484)
+    at MessagePort.N (https://static.cdninstagram.com/rsrc.php/v4/yI/r/cHtYUOxgLUv.js:245:1878)

@@ -1,0 +1,47 @@
+# Python/Environment
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+ENV/
+env/
+
+# Nested Public Repo
+/make-shorts-premium/
+
+# Environments & Keys (CRITICAL SECURITY)
+.env
+.env.*
+*.env
+youtube_api.env
+
+# Secrets & Credentials
+*secret*.json
+credentials.json
+youtube_client_secrets.json
+auth_token.json
+*.key
+*.pem
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Any temporary test videos and TTS audio
+*.mp4
+*.mp3
+*.vtt
+
+# Nested Repos (Orchestrators)
+
+
+paperclip/**/node_modules
+paperclip/**/dist
+paperclip/.git

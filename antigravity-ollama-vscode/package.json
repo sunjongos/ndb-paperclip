@@ -1,0 +1,58 @@
+{
+  "name": "antigravity-ollama",
+  "displayName": "Antigravity Ollama - Local AI Assistant",
+  "description": "Chat with your local Ollama LLM (gemma4) directly in VS Code sidebar",
+  "version": "1.0.0",
+  "publisher": "antigravity",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["AI", "Chat"],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "antigravity-ollama-sidebar",
+          "title": "Antigravity Ollama",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "antigravity-ollama-sidebar": [
+        {
+          "type": "webview",
+          "id": "antigravity.ollamaSidebarView",
+          "name": "Ollama Chat"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Antigravity Ollama",
+      "properties": {
+        "antigravity-ollama.model": {
+          "type": "string",
+          "default": "gemma4:e4b",
+          "description": "Ollama model name to use"
+        },
+        "antigravity-ollama.endpoint": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Ollama API endpoint URL"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0"
+  }
+}

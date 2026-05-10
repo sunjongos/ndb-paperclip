@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>도수치료 온톨로지 - Obsidian 지식 그래프 모드</title>
+    <!-- vis-network CSS & JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.9/dist/vis-network.min.js"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', 'Malgun Gothic', sans-serif;
+            background-color: #1a1a1a; /* Obsidian Dark Theme Background */
+            overflow: hidden;
+        }
+        #mynetwork {
+            width: 100%;
+            height: 100vh;
+            border: none;
+            outline: none;
+        }
+        .header {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            background: rgba(30, 30, 30, 0.7);
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            border: 1px solid #333;
+        }
+        .header h1 {
+            margin: 0 0 10px 0;
+            font-size: 20px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+        .legend {
+            font-size: 13px;
+        }
+        .legend span {
+            display: inline-flex;
+            align-items: center;
+            color: #cbd5e0;
+            margin-right: 12px;
+            margin-bottom: 5px;
+        }
+        .circle {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🌌 도수치료 관리급여 전환 지식 그래프</h1>
+        <div class="legend">
+            <span><span class="circle" style="background-color: #9f7aea;"></span>메인 문서</span>
+            <span><span class="circle" style="background-color: #4299e1;"></span>기준 속성 (초록)</span>
+            <span><span class="circle" style="background-color: #f56565;"></span>리스크/경고 (빨강)</span>
+            <span><span class="circle" style="background-color: #48bb78;"></span>대응 방안 (초록)</span>
+        </div>
+        <p style="font-size: 13px; color: #a0aec0; margin-top:12px;">마우스로 노드를 당기면 옵시디언처럼 탄성력 있게 반응합니다!</p>
+    </div>
+
+    <div id="mynetwork"></div>
+
+    <script type="text/javascript">
+        // 1. 노드 정의 (형태를 모두 동그란 점 'dot'으로 변경)
+        var nodes = new vis.DataSet([
+            { id: 1, label: "관리급여 전환\n(문서)", group: "doc" },
+            { id: 2, label: "전환 전략 (문서)", group: "doc" },
+            
+            { id: 3, label: "#보험정책", group: "category" },
+            { id: 4, label: "#비급여관리", group: "category" },
+            { id: 5, label: "#운영리스크", group: "category", size: 25 },
+            
+            { id: 6, label: "수가: 회당 4만", group: "alert" },
+            { id: 7, label: "횟수: 연 24회", group: "alert" },
+            { id: 8, label: "부담률 95%", group: "alert" },
+            
+            { id: 9, label: "비급여 물리치료", group: "strategy", size: 22 },
+            { id: 10, label: "보행분석 등", group: "strategy_detail", size: 10 },
+            
+            { id: 11, label: "환자 중심 케어", group: "strategy", size: 22 },
+            { id: 12, label: "맞춤형 모니터링", group: "strategy_detail", size: 10 },
+            
+            { id: 15, label: "체외충격파\n비급여 유지", group: "strategy", size: 26 },
+            { id: 16, label: "관리급여 제외\n(핵심 수익원)", group: "strategy_detail", size: 12 },
+
+            { id: 17, label: "패러다임 전환\n(질보다 양)", group: "strategy", size: 30 },
+            { id: 18, label: "급여 물리치료 완벽 대체\n(4만원대 묶음·박리다매)", group: "strategy_detail", size: 14 }
+        ]);
+
+        // 2. 엣지 정의 (단순한 선 형태, 옵시디언 룩)
+        var edges = new vis.DataSet([
+            { from: 3, to: 1 },
+            { from: 3, to: 2 },
+            
+            { from: 1, to: 6 },
+            { from: 1, to: 7 },
+            { from: 1, to: 8 },
+            
+            { from: 6, to: 5 },
+            { from: 7, to: 5 },
+            
+            { from: 2, to: 9 },
+            { from: 2, to: 11 },
+            { from: 2, to: 15 },
+            { from: 2, to: 17, color: {color: '#f6ad55'} }, // Highlight edge
+            
+            { from: 4, to: 9 },
+            { from: 4, to: 15 },
+            
+            { from: 9, to: 10 },
+            { from: 11, to: 12 },
+            { from: 15, to: 16 },
+            { from: 17, to: 18 }
+        ]);
+
+        // 3. 네트워크 옵션 설정 (옵시디언 물리 엔진 완벽 모사)
+        var options = {
+            nodes: {
+                shape: 'dot',       // 옵시디언의 구 형태
+                size: 16,
+                font: {
+                    size: 15,
+                    color: '#e2e8f0', // 하얀색, 회색 텍스트
+                    face: 'Malgun Gothic',
+                    strokeWidth: 3,
+                    strokeColor: '#1a1a1a', // 텍스트 주변에 어두운 테두리
+                    vadjust: -5    // 텍스트 위치 조절
+                },
+                borderWidth: 2,
+                shadow: { color: 'rgba(0,0,0,0.5)', size: 10 }
+            },
+            edges: {
+                width: 1.5,
+                color: { color: '#4a5568', highlight: '#a0aec0', hover: '#718096' },
+                smooth: {
+                    type: 'continuous' // 유기적인 곡선
+                },
+                hoverWidth: 1.5
+            },
+            groups: {
+                doc: {
+                    color: { background: '#9f7aea', border: '#805ad5', hover: '#b794f4' },
+                    size: 22
+                },
+                category: {
+                    color: { background: '#4299e1', border: '#3182ce', hover: '#63b3ed' },
+                    size: 18
+                },
+                alert: {
+                    color: { background: '#f56565', border: '#e53e3e', hover: '#fc8181' },
+                    size: 14
+                },
+                strategy: {
+                    color: { background: '#48bb78', border: '#38a169', hover: '#68d391' }
+                },
+                strategy_detail: {
+                    color: { background: '#a0aec0', border: '#718096', hover: '#cbd5e0' }
+                }
+            },
+            physics: {
+                forceAtlas2Based: {
+                    gravitationalConstant: -180, // 강하게 밀어내기 (옵시디언 특징)
+                    centralGravity: 0.02,        // 화면 중앙으로 부드럽게 당기기
+                    springLength: 120,           // 선 연결 길이
+                    springConstant: 0.05,        // 탄성 (고무줄처럼 당김)
+                    damping: 0.4                 // 관성 제어
+                },
+                maxVelocity: 50,
+                minVelocity: 0.1,
+                solver: 'forceAtlas2Based',
+                stabilization: false // true면 로딩할 때만 멈춰있지만, false면 옵시디언처럼 계속 흔들리고 물리엔진이 활성화 됨
+            },
+            interaction: {
+                hover: true,
+                dragNodes: true,
+                zoomView: true,
+                dragView: true,
+                hideEdgesOnDrag: false // 드래그 중에도 선이 매달려 따라오게 함
+            }
+        };
+
+        // 네트워크 초기화
+        var container = document.getElementById('mynetwork');
+        var data = { nodes: nodes, edges: edges };
+        var network = new vis.Network(container, data, options);
+
+        // 노드 더블클릭 이벤트 등 옵시디언 제스처 추가 가능
+        network.on("doubleClick", function (params) {
+            if(params.nodes.length > 0) {
+                // Focus on node
+                network.focus(params.nodes[0], {
+                    scale: 1.5,
+                    animation: { duration: 1000, easingFunction: "easeInOutQuad" }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

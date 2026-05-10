@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-pink: #ff69b4;
+  --color-brand-pink-hover: #ff1493;
+}
