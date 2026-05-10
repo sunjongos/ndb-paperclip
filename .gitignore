@@ -45,3 +45,9 @@ Thumbs.db
 paperclip/**/node_modules
 paperclip/**/dist
 paperclip/.git
+
+token.json
+ndb-paperclip-company-memory/
+
+ndb_paperclip_memory/data/
+ndb_paperclip_memory/logs/
