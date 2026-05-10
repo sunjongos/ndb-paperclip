@@ -1,9 +1,15 @@
 import os
+import sys
+import io
 import time
 import requests
 from google import genai
 from google.genai import types
 import prompts
+
+# 윈도우 콘솔 환경에서 이모지 출력 시 발생하는 cp949 인코딩 에러 방지
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
+sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8', errors='replace')
 
 # Import the new Long-Term Memory (Neo4j + GitHub Ontology)
 from ndb_paperclip_memory import OntologyMemorySync, SelfEvolutionEngine
@@ -60,6 +66,22 @@ class MultiAgentOrchestrator:
         except Exception as e:
             print(f"[Telegram] Error sending message: {e}")
 
+    def _send_telegram_long_msg(self, text: str):
+        token = os.environ.get("TELEGRAM_BOT_TOKEN")
+        chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+        if not token or not chat_id:
+            return
+            
+        chunks = [text[i:i+4000] for i in range(0, len(text), 4000)]
+        for idx, chunk in enumerate(chunks):
+            try:
+                url = f"https://api.telegram.org/bot{token}/sendMessage"
+                # LLM 결과물의 마크다운 문법 오류로 인한 전송 실패를 막기 위해 parse_mode 제외
+                payload = {"chat_id": chat_id, "text": chunk}
+                requests.post(url, json=payload, timeout=5)
+            except Exception as e:
+                print(f"[Telegram] Error sending chunk {idx}: {e}")
+
     def _send_telegram_document(self, file_path: str, caption: str = ""):
         token = os.environ.get("TELEGRAM_BOT_TOKEN")
         chat_id = os.environ.get("TELEGRAM_CHAT_ID")
@@ -74,16 +96,40 @@ class MultiAgentOrchestrator:
         except Exception as e:
             print(f"[Telegram] Error sending document: {e}")
 
+    def _send_telegram_photo(self, file_path: str, caption: str = ""):
+        token = os.environ.get("TELEGRAM_BOT_TOKEN")
+        chat_id = os.environ.get("TELEGRAM_CHAT_ID")
+        if not token or not chat_id:
+            return
+        try:
+            url = f"https://api.telegram.org/bot{token}/sendPhoto"
+            with open(file_path, "rb") as f:
+                files = {"photo": f}
+                data = {"chat_id": chat_id, "caption": caption, "parse_mode": "Markdown"}
+                requests.post(url, data=data, files=files, timeout=10)
+        except Exception as e:
+            print(f"[Telegram] Error sending photo: {e}")
+
     def _call_llm(self, system_prompt: str, user_prompt: str) -> str:
-        response = self.client.models.generate_content(
-            model=self.model_name,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                temperature=0.2,
-            ),
-        )
-        return response.text
+        max_retries = 3
+        for attempt in range(1, max_retries + 1):
+            try:
+                response = self.client.models.generate_content(
+                    model=self.model_name,
+                    contents=user_prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_prompt,
+                        temperature=0.2,
+                    ),
+                )
+                return response.text
+            except Exception as e:
+                print(f"[LLM Core] Error on attempt {attempt}: {e}")
+                if attempt == max_retries:
+                    self._send_telegram_msg(f"🚨 **[긴급: 시스템 우회 가동 중]**\nLLM API 3회 호출 실패. 메타인지 Fallback을 가동합니다.\n에러 로그: {e}")
+                    return f"[FALLBACK MODE 가동] API 연결 실패로 인한 임시 우회 결과물입니다. (에러: {e})\n시스템이 완전히 멈추지 않도록 가상의 텍스트(Stub)를 반환합니다."
+                time.sleep(2 * attempt)
+        return "[FALLBACK MODE 가동] API 연결 실패"
 
     def route_task(self, task: str) -> str:
         print("[Router] Analyzing task to find the best agent...")
@@ -103,7 +149,9 @@ class MultiAgentOrchestrator:
         return "GENERAL"
 
     def execute_with_self_verification(self, agent_name: str, task: str) -> str:
-        agent_sys_prompt = self.agent_prompts[agent_name]
+        # 헌법 주입 (Inject Constitution)
+        agent_sys_prompt = self.agent_prompts[agent_name] + "\n\n" + getattr(prompts, "AGENT_CONSTITUTION", "")
+        
         
         # 1. Retrieve Self-Evolution Context
         past_context = self.evolution_engine.retrieve_past_success(agent_name, task)
@@ -233,11 +281,42 @@ class MultiAgentOrchestrator:
     def run(self, task: str):
         print(f"=== Multi-Agent Orchestrator Started ===")
         print(f"Task: {task}\n")
-        self._send_telegram_msg(f"🚀 **[NDB-Paperclip 신규 지시 하달]**\n\n**작업 내용:** {task}\n\nLUCA가 작업을 분석하고 요원을 배정합니다...")
+        
+        import glob
+        import random
+        luca_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "luca")
+        luca_photos = glob.glob(os.path.join(luca_dir, "*.*"))
+        luca_caption = f"🚀 **[NDB-Paperclip 신규 지시 하달]**\n\n**작업 내용:** {task}\n\n최고운영책임자(COO) 루카입니다. 즉시 작업을 분석하고 최적의 요원을 배정하겠습니다."
+        if luca_photos:
+            self._send_telegram_photo(random.choice(luca_photos), caption=luca_caption)
+        else:
+            self._send_telegram_msg(luca_caption)
         
         # 1. Routing
         agent_name = self.route_task(task)
-        self._send_telegram_msg(f"👤 **[요원 배정 완료]**\n\n*{agent_name}* 요원이 이 작업을 전담합니다. 자가 검증 및 진화 루프를 시작합니다.")
+        
+        import random
+        import glob
+        
+        agent_captions = {
+            "SERENA": "🎙️ **[CRM본부 세레나 국장 배정]**\n\n대표님, 세레나입니다. 해당 업무 제가 완벽히 취재 및 기획하여 보고 올리겠습니다.",
+            "LUNA": "🎬 **[미디어본부 루나 PD 배정]**\n\n대표님, 루나입니다. 영상 기획부터 렌더링까지 완벽하게 뽑아내겠습니다. 큐!",
+            "YOUNGSIK": "☕ **[영상출판부 영식 부장 배정]**\n\n어, 대표님. 영식입니다. 유튜브 렌더링 걸어두고 바로 작업 들어가겠습니다. 후...",
+            "JAEMOO": "📊 **[재무회계본부 재무 관리자 배정]**\n\n대표님, 재무팀입니다. 1원 단위까지 오차 없이 분석하여 보고하겠습니다.",
+            "DRHUB": "🧬 **[의학/연구 딥리서치 센터 DR. HUB 배정]**\n\n닥터 허브입니다. 최신 글로벌 논문과 임상 데이터를 바탕으로 심층 분석에 돌입합니다.",
+            "ACADEMIC_WRITER": "🖋️ **[학술 에디터 센터 배정]**\n\n학술 에디터입니다. 지시하신 내용을 학술적이고 품격 있는 문서로 즉각 집필하겠습니다.",
+            "GENERAL": "⚙️ **[다목적 일반 요원 배정]**\n\n안녕하세요 대표님! 지시하신 일반 업무를 신속 정확하게 처리하겠습니다!"
+        }
+        
+        caption = agent_captions.get(agent_name, f"👤 **[요원 배정 완료]**\n\n*{agent_name}* 요원이 이 작업을 전담합니다.")
+        agent_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", agent_name.lower())
+        
+        agent_photos = glob.glob(os.path.join(agent_dir, "*.*")) if os.path.exists(agent_dir) else []
+        
+        if agent_photos:
+            self._send_telegram_photo(random.choice(agent_photos), caption=caption)
+        else:
+            self._send_telegram_msg(caption)
         
         # 2. Execution & Verification Loop
         final_solution = self.execute_with_self_verification(agent_name, task)
@@ -248,8 +327,9 @@ class MultiAgentOrchestrator:
         # 4. Generate Visual Report
         report_path = self._generate_visual_report(task, agent_name)
         
-        self._send_telegram_msg(f"✅ **[작업 완료 보고]**\n\n**담당 요원:** {agent_name}\n**결과 요약:**\n{final_solution[:300]}...\n\n(상세 마크다운 및 그래프 리포트를 첨부합니다.)")
-        self._send_telegram_document(report_path, caption=f"[{agent_name}] 작업 완료 리포트 및 온톨로지 매핑 내역")
+        self._send_telegram_msg(f"✅ **[작업 완료 보고]**\n\n**담당 요원:** {agent_name}\n\n아래에 작업 결과 상세 내용을 직접 출력합니다.")
+        self._send_telegram_long_msg(final_solution)
+        self._send_telegram_document(report_path, caption=f"[{agent_name}] 작업 완료 리포트 및 온톨로지 매핑 내역 (파일 백업용)")
         
         print("\n=== Multi-Agent Orchestrator Finished ===")
         print("\n[FINAL APPROVED OUTPUT]")
