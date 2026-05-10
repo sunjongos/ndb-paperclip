@@ -21,7 +21,7 @@ class MultiAgentOrchestrator:
     def __init__(self):
         self.client = get_gemini_client()
         self.model_name = "gemini-2.5-flash"
-        self.max_iterations = 5
+        self.max_iterations = 3
         
         self.agent_prompts = {
             "KODARI": prompts.KODARI_PROMPT,
